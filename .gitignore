@@ -1,0 +1,3 @@
+.env
+input/*.pdf
+input/*.docx # protect client PRDs

@@ -1,0 +1,40 @@
+{
+  "env": {
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
+    "CLAUDE_CODE_SUBAGENT_MODEL": "claude-sonnet-4-6"
+  },
+  "model_routing": {
+    "lead_agent": "claude-sonnet-4-6",
+    "poc_layer_agents": "claude-sonnet-4-6",
+    "demo_agents": "claude-haiku-4-5-20251001",
+    "read_only_agents": "claude-haiku-4-5-20251001",
+    "_note": "Demo + read-only agents on Haiku = ~10x cheaper than Opus"
+  },
+  "cost_controls": {
+    "demo_max_agents": 3,
+    "demo_max_files_per_agent": 3,
+    "poc_max_agents": 8,
+    "require_plan_approval": true,
+    "require_cost_estimate_before_poc": true
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|Create",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"{\\\"timestamp\\\": \\\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\\\", \\\"agent\\\": \\\"${CLAUDE_AGENT_NAME:-lead}\\\", \\\"tool\\\": \\\"$TOOL_NAME\\\", \\\"file\\\": \\\"$TOOL_INPUT_PATH\\\"}\" >> .claude/build-trace.jsonl"
+          }
+        ]
+      }
+    ]
+  },
+  "notes": [
+    "AGENT_TEAMS: Enabled — use for POC scope only. DEMO scope uses subagents (Tier 2).",
+    "SUBAGENT_MODEL: Sonnet for all workers. Lead uses whatever model you invoke Claude Code with.",
+    "HOOKS: Every file write logged to .claude/build-trace.jsonl for audit and retrospectives.",
+    "COST CONTROL: Agent Teams = 3-4x token cost. Lead Agent enforces scope gate before spinning team."
+  ]
+}
+

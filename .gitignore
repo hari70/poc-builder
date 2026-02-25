@@ -1,3 +1,44 @@
+# ── Secrets & credentials ──────────────────────────────────────────────────
 .env
-input/*.pdf
-input/*.docx # protect client PRDs
+.env.local
+.env.*.local
+*.env
+
+# ── Client data — never commit raw input files ─────────────────────────────
+input/**/*.pdf
+input/**/*.PDF
+input/**/*.docx
+input/**/*.xlsx
+input/**/*.csv
+
+# ── Project output — generated artifacts, not source ──────────────────────
+output/
+
+# ── Azure developer CLI ────────────────────────────────────────────────────
+.azure/
+
+# ── Claude Code runtime files ──────────────────────────────────────────────
+.claude/build-trace.jsonl
+.claude/settings.local.json
+
+# ── macOS ──────────────────────────────────────────────────────────────────
+.DS_Store
+**/.DS_Store
+
+# ── Python ─────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ── Node / frontend ────────────────────────────────────────────────────────
+node_modules/
+dist/
+.next/

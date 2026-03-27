@@ -3,6 +3,16 @@
     "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
     "CLAUDE_CODE_SUBAGENT_MODEL": "claude-sonnet-4-6"
   },
+  "mcpServers": {
+    "obsidian-vault": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "/Users/harit/Library/CloudStorage/OneDrive-3Cloud/3Cloud"
+      ]
+    }
+  },
   "model_routing": {
     "lead_agent": "claude-sonnet-4-6",
     "poc_layer_agents": "claude-sonnet-4-6",

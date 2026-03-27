@@ -4,12 +4,8 @@
 .env.*.local
 *.env
 
-# ── Client data — never commit raw input files ─────────────────────────────
-input/**/*.pdf
-input/**/*.PDF
-input/**/*.docx
-input/**/*.xlsx
-input/**/*.csv
+# ── Client data — lives in Obsidian vault, never in git ────────────────────
+input/
 
 # ── Project output — generated artifacts, not source ──────────────────────
 output/
@@ -20,6 +16,7 @@ output/
 # ── Claude Code runtime files ──────────────────────────────────────────────
 .claude/build-trace.jsonl
 .claude/settings.local.json
+.claude/worktrees/
 
 # ── macOS ──────────────────────────────────────────────────────────────────
 .DS_Store

@@ -9,7 +9,9 @@ definitions, and client context live in the **Obsidian vault**.
 All framework logic is in the Obsidian vault — **not** in this repo.
 MCP server `obsidian-vault` provides access at runtime.
 
-**Vault root:** `/Users/harit/Library/CloudStorage/OneDrive-3Cloud/3Cloud`
+**Vault root:** Set by `$VAULT_ROOT` environment variable.
+- Work Mac: `$HOME/Library/CloudStorage/OneDrive-3Cloud/3Cloud`
+- Personal Mac: `$HOME/Library/CloudStorage/OneDrive-Personal/PersonalVault`
 
 ### On Every Startup — Read These First
 1. `Hari_Work/3Cloud-Practice/AI-Engineering/ENGINEERING.md` — tech standards + factory model

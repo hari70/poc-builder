@@ -69,3 +69,55 @@ poc-builder/
 | Framework logic lives in Obsidian, not here | Single source of truth |
 | Bicep only for IaC | 3Cloud standard |
 | No hardcoded credentials | Security audit gate |
+| **All client demo deployments go to Azure — never Vercel, Netlify, Cloudflare Pages, etc.** | See below |
+
+---
+
+## Hosting Decision — Azure-only for client demos
+
+**Adopted 2026-05-28** after the PruittHealth June-3 RFP build hit this directly.
+
+### The decision
+
+Every 3Cloud client demo / PoC deploys to **Azure**, in a **3Cloud-owned subscription**, under a **3Cloud-domain identity**. The default target is **Azure Container Apps + Azure Container Registry**; alternatives (App Service, Static Web Apps Gen 2, AKS) are picked per workload, but the cloud is always Azure. **Vercel, Netlify, Cloudflare Pages, Render, Railway, Fly.io, and similar non-Microsoft hosting platforms are not used for client artifacts.**
+
+### Why
+
+1. **The pitch matches the infrastructure.** 3Cloud is a Microsoft partner pitching Microsoft solutions to customers who already chose Microsoft. Any technical observer in the room — CIO opening DevTools, eval committee running `dig` on the URL — should see Azure, not AWS-hosted Vercel. The demo URL is part of the pitch.
+2. **3Cloud ownership of the artifact.** Vercel projects under personal accounts get orphaned when engineers change roles or leave. Azure resources in a 3Cloud sub stay under 3Cloud governance regardless of who provisioned them.
+3. **No GitHub-App-on-3Cloud-org dependency.** The 3CloudSolutions GitHub org locks down app installations to org owners. Vercel-style auto-deploy relies on a GitHub App webhook that engineers can't install themselves and admins routinely revoke. Container Registry + operator-local deploy script avoids this entire failure mode.
+4. **Microsoft AD tenant restrictions are designed-around.** 3Cloud's main Azure AD tenant restricts application-registration permission to admins, blocking the Service-Principal pattern. The Azure Container Apps + ACR + operator-local pattern works with subscription Contributor alone — what engineers actually have.
+5. **Cost discipline matches engagement size.** ACR Basic (~$5/mo) + Container Apps (scales to zero) is < $20 for the entire engagement.
+
+### The pattern
+
+The canonical reference is **`output/pruitt-demo/docs/deploy-azure.md`** — the PruittHealth demo's runbook. Copy it for any new client engagement. Two files transfer:
+
+```
+Dockerfile                          # multi-stage Next.js (or other framework) standalone build
+infrastructure/azure/deploy.sh      # az acr build + az containerapp update
+docs/deploy-azure.md                # the runbook
+```
+
+Steps the first engineer runs once per engagement:
+1. `az login` + `az account set --subscription <3Cloud-sub-id>`
+2. Provision the RG, Container Apps Environment, Container App (placeholder image), and ACR (with `--admin-enabled true`)
+3. Register the ACR admin creds on the Container App via `az containerapp registry set`
+4. From then on: `bash infrastructure/azure/deploy.sh` after every push
+
+### What about CI/CD?
+
+The standard pattern is **operator-local deploy**, not GitHub Actions, because:
+- Service Principal creation requires Azure AD permission engineers don't have in the 3Cloud tenant
+- The trade-off (one extra command per push) is acceptable for a 4-12-week engagement
+- If 3Cloud IT later provisions a shared SP for an engagement, the workflow extension is documented in `deploy-azure.md`
+
+### What about local dev?
+
+Local development continues with `npm run dev` (or whatever the stack's standard is). The Azure deployment is the customer-facing artifact. Local dev never touches Azure.
+
+### Scope
+
+- **In scope:** client demos, PoCs, internal 3Cloud artifacts that will be shown to a customer
+- **Out of scope:** personal projects, internal-only tooling that won't reach a customer, exploratory R&D notebooks. Engineers can use whatever hosting they want for those.
+- **Production handoff:** when an engagement converts to a paid production build, the runbook documents the migration path from this demo pattern to the customer's own Azure subscription. The architecture stays Azure-native throughout — only the subscription changes.
